@@ -1,3 +1,7 @@
+const { z } = require("zod"); 
+const userSchema = z.object({
+  name: z.string().min(3, "Ime mora imati bar 3 slova")
+});
 const Database = require("better-sqlite3");
 const db = new Database("database.db");
 
@@ -38,32 +42,45 @@ app.get('/users', (req , res)=> {
 
 app.post('/users', (req, res) => {
 
- const { name } = req.body;
+  const result = userSchema.safeParse(req.body);
 
- const result = db
- .prepare("INSERT INTO users (name) VALUES (?)")
- .run(name);
+  if (!result.success) {
+    return res.status(400).json(result.error.issues);
+  }
 
- res.json({
-  id: result.lastInsertRowid,
-  name
- });
+  const { name } = result.data;
+
+  const dbResult = db
+    .prepare("INSERT INTO users (name) VALUES (?)")
+    .run(name);
+
+  res.json({
+    id: dbResult.lastInsertRowid,
+    name
+  });
 
 });
+
 app.put('/users/:id', (req, res) => {
 
- const id = req.params.id;
- const { name } = req.body;
+  const result = userSchema.safeParse(req.body);
 
- const result = db
- .prepare("UPDATE users SET name=? WHERE id=?")
- .run(name, id);
+  if (!result.success) {
+    return res.status(400).json(result.error);
+  }
 
- if(result.changes === 0){
-  return res.status(404).send("User not found");
- }
+  const { name } = result.data;
+  const id = req.params.id;
 
- res.send("User updated");
+  const dbResult = db
+    .prepare("UPDATE users SET name=? WHERE id=?")
+    .run(name, id);
+
+  if (dbResult.changes === 0) {
+    return res.status(404).send("User not found");
+  }
+
+  res.send("User updated");
 
 });
 app.delete('/users/:id', (req, res) => {

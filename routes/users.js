@@ -1,8 +1,36 @@
 const express = require("express");
 const router = express.Router();
-
+const bcrypt = require("bcryptjs");
 const db = require("../database/config");
 const userSchema = require("../validation/userSchema");
+
+
+router.post("/register", (req, res) => {
+
+  const result = userSchema.safeParse(req.body);
+
+  if (!result.success) {
+    return res.status(400).json({
+      errors: result.error.issues.map(e => e.message)
+    });
+  }
+
+  const { name, password } = result.data;
+
+  // HASH passworda
+  const hashedPassword = bcrypt.hashSync(password, 10);
+
+  // upis u bazu
+  const dbResult = db
+    .prepare("INSERT INTO users (name, password) VALUES (?, ?)")
+    .run(name, hashedPassword);
+
+  res.json({
+    id: dbResult.lastInsertRowid,
+    name
+  });
+
+});
 
 // GET
 router.get("/", (req, res) => {

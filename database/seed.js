@@ -7,7 +7,7 @@ db.prepare("DROP TABLE IF EXISTS users").run();
 db.prepare(`
 CREATE TABLE users (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  name TEXT ,
+  name TEXT,
   password TEXT
 )
 `).run();

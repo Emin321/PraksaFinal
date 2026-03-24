@@ -3,7 +3,7 @@ const router = express.Router();
 const bcrypt = require("bcryptjs");
 const db = require("../database/config");
 const userSchema = require("../validation/userSchema");
-
+const jwt = require("jsonwebtoken");
 
 router.post("/register", (req, res) => {
 
@@ -31,7 +31,45 @@ router.post("/register", (req, res) => {
   });
 
 });
+router.post("/login", (req, res) => {
+  const { name, password } = req.body;
 
+  // 1. Provjeri da li user postoji
+  const user = db
+    .prepare("SELECT * FROM users WHERE name = ?")
+    .get(name);
+
+  if (!user) {
+    return res.status(400).json({
+      error: "User ne postoji"
+    });
+  }
+
+  // 2. Provjeri password
+  const isValid = bcrypt.compareSync(password, user.password);
+
+  if (!isValid) {
+    return res.status(400).json({
+      error: "Pogrešna lozinka"
+    });
+  }
+
+  // 3. Generiši token
+  const token = jwt.sign(
+    {
+      id: user.id,
+      name: user.name
+    },
+    "tajni_kljuc",
+    { expiresIn: "1h" }
+  );
+
+  // 4. Vrati token
+  res.json({
+    message: "Login uspješan",
+    token
+  });
+});
 // GET
 router.get("/", (req, res) => {
   const users = db.prepare("SELECT * FROM users").all();

@@ -4,6 +4,15 @@ const bcrypt = require("bcryptjs");
 const db = require("../database/config");
 const userSchema = require("../validation/userSchema");
 const jwt = require("jsonwebtoken");
+const auth = require("../middleware/auth");
+
+
+router.get("/profile", auth, (req, res) => {
+  res.json({
+    message: "Ovo vidi samo loginovan user",
+    user: req.user
+  });
+});
 
 router.post("/register", (req, res) => {
 

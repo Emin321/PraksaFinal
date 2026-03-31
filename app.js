@@ -3,6 +3,10 @@ const app = express();
 
 app.use(express.json());
 
+const tasksRoutes = require("./routes/tasks");
+
+app.use("/tasks", tasksRoutes);
+
 const usersRoutes = require("./routes/users");
 
 // koristi rute

@@ -50,7 +50,7 @@ router.post("/login", (req, res) => {
 
   if (!user) {
     return res.status(400).json({
-      error: "User ne postoji"
+      error: "pogrijesili ste username ili sifru"
     });
   }
 
@@ -59,7 +59,7 @@ router.post("/login", (req, res) => {
 
   if (!isValid) {
     return res.status(400).json({
-      error: "Pogrešna lozinka"
+      error: "pogrijesili ste username ili sifru"
     });
   }
 
@@ -75,7 +75,7 @@ router.post("/login", (req, res) => {
 
   // 4. Vrati token
   res.json({
-    message: "Login uspješan",
+  //  message: "Login uspješan",
     token
   });
 });

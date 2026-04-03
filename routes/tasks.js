@@ -4,7 +4,7 @@ const db = require("../database/config");
 const auth = require("../middleware/auth");
 
 
-// ✅ CREATE TASK
+//CREATE TASK
 router.post("/", auth, (req, res) => {
   const { title } = req.body;
 
@@ -19,7 +19,7 @@ router.post("/", auth, (req, res) => {
 });
 
 
-// ✅ GET SVI TASKOVI (SAMO TVOJI)
+//GET SVI TASKOVI (SAMO TVOJI)
 router.get("/", auth, (req, res) => {
   const tasks = db
     .prepare("SELECT * FROM tasks WHERE user_id = ?")
@@ -29,7 +29,7 @@ router.get("/", auth, (req, res) => {
 });
 
 
-// ✅ DELETE TASK (SAMO AKO JE TVOJ)
+//DELETE TASK (SAMO AKO JE TVOJ)
 router.delete("/:id", auth, (req, res) => {
   const result = db
     .prepare("DELETE FROM tasks WHERE id = ? AND user_id = ?")
